@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Anvi AI - Dynamic Privacy Vault 💫</title>
+    <style>
+        :root { 
+            --main-bg: #ffeef2; 
+            --accent: #d81b60; 
+            --text-color: #333;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; transition: background 1.5s ease, border-color 1.5s ease, color 0.5s ease; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: var(--main-bg); height: 100vh; display: flex; flex-direction: column; overflow: hidden; color: var(--text-color); }
+        
+        /* Navigation & Buttons */
+        .top-nav { height: 65px; display: flex; align-items: center; justify-content: space-between; padding: 0 15px; background: rgba(255,255,255,0.4); backdrop-filter: blur(12px); z-index: 100; border-bottom: 1px solid rgba(0,0,0,0.05); }
+        .icon-btn { font-size: 26px; cursor: pointer; color: var(--accent); background: none; border: none; padding: 8px; }
+        
+        #chat-container { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 12px; margin-bottom: 80px; }
+        .msg { max-width: 85%; padding: 12px 16px; border-radius: 20px; font-size: 16px; line-height: 1.5; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .anvi-msg { background: white; color: #333; align-self: flex-start; border-bottom-left-radius: 2px; }
+        .user-msg { background: var(--accent); color: white; align-self: flex-end; border-bottom-right-radius: 2px; }
+        
+        .media-container { margin-top: 10px; border-radius: 15px; overflow: hidden; border: 3px solid white; background: #eee; width: 100%; cursor: pointer; }
+        .media-container img { width: 100%; display: block; max-height: 400px; object-fit: contain; }
+        
+        .bottom-bar { position: fixed; bottom: 0; width: 100%; background: rgba(255,255,255,0.8); backdrop-filter: blur(10px); padding: 15px; border-top: 1px solid #eee; display: flex; gap: 10px; align-items: center; }
+        #userInput { flex: 1; padding: 12px 20px; border-radius: 30px; border: 1px solid #ddd; outline: none; background: #fff; }
+        .circle-btn { width: 50px; height: 50px; border-radius: 50%; background: var(--accent); border: none; color: white; display: flex; justify-content: center; align-items: center; font-size: 20px; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        
+        /* Overlays */
+        .full-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--main-bg); z-index: 1000; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+        .card { background: white; padding: 25px; border-radius: 30px; width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 15px 40px rgba(0,0,0,0.1); overflow-y: auto; max-height: 90vh; }
+        .card input, .card textarea { padding: 12px; border-radius: 12px; border: 1px solid #eee; outline: none; background: #fafafa; }
+        .primary-btn { padding: 15px; border-radius: 15px; border: none; background: var(--accent); color: white; font-weight: bold; cursor: pointer; }
+        
+        /* Vault Gallery & Viewer */
+        #gallery-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 15px; width:100%; }
+        .gallery-thumb { width:100%; height:140px; border-radius: 15px; object-fit: cover; cursor: pointer; border: 2px solid #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        
+        #viewer-overlay { position: fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.95); z-index:3000; display:none; overflow: hidden; touch-action: none; }
+        #viewer-img { max-width: 100%; max-height: 100%; transition: transform 0.1s ease-out; cursor: grab; }
+        
+        .hidden { display: none !important; }
+        /* Loading screen fade out animation */
+.fade-out {
+    opacity: 0;
+    transition: opacity 0.8s ease;
+    pointer-events: none;
+}
+.app-hidden { display: none !important; }
+    </style>
+</head>
+<body>
+<div id="loading-screen" style="position:fixed; top:0; left:0; width:100%; height:100%; background:#fff; z-index:9999; display:flex; align-items:center; justify-content:center;">
+    <video id="loading-video" width="100%" height="100%" style="object-fit: cover;" autoplay muted playsinline>
+        <source src="load.mp4" type="video/mp4">
+        Loading...
+    </video>
+</div>
+
+<div id="lock-overlay" class="full-overlay" style="z-index: 5000; display: none;">
+    <div class="card">
+        <h2 id="welcome-text">Zodiac Secured 🔐</h2>
+        <input type="password" id="unlock-pass" placeholder="Enter App Password">
+        <button class="primary-btn" onclick="unlockApp()">Unlock App</button>
+    </div>
+</div>
+
+<div class="top-nav">
+    <div style="display:flex; gap:10px;">
+        <button class="icon-btn" onclick="toggleMenu()">⋮</button>
+        <button class="icon-btn" onclick="clearChat()">🗑️</button>
+        <button class="icon-btn" onclick="openSetup()">⚙️</button>
+    </div>
+    <button id="privacy-lock-btn" class="icon-btn" onclick="handlePrivacyToggle()">🔓</button>
+</div>
+
+<div id="menu-box" style="position: absolute; left: 15px; top: 65px; background: white; border-radius: 15px; display: none; z-index: 200; box-shadow: 0 5px 20px rgba(0,0,0,0.15);">
+    <div id="vault-menu-item" style="padding: 15px 25px; cursor: pointer; font-weight:600;" onclick="checkVaultAccess()">📁 Vault Gallery 🔒</div>
+</div>
+
+<div id="chat-container"></div>
+
+<div class="bottom-bar">
+    <input type="text" id="userInput" placeholder="Ask me something...">
+    <button class="circle-btn" onclick="sendMessage()">➤</button>
+    <button id="search-btn" class="circle-btn" style="background:#555;" onclick="document.getElementById('search-overlay').style.display='flex'">🔍</button>
+</div>
+
+<div id="privacy-auth-overlay" class="full-overlay" style="z-index: 2000;">
+    <div class="card">
+        <h2>Verify for Privacy</h2>
+        <input type="password" id="privacy-pass-input" placeholder="Main Password">
+        <button class="primary-btn" onclick="unlockPrivacy()">Unlock Buttons</button>
+        <button onclick="document.getElementById('privacy-auth-overlay').style.display='none'" style="background:none; border:none; color:#999; margin-top:5px;">Cancel</button>
+    </div>
+</div>
+
+<div id="vault-auth-overlay" class="full-overlay" style="z-index: 1100;">
+    <div class="card">
+        <h2 id="vault-auth-title">Vault Access</h2>
+        <input type="password" id="vault-pass-input" placeholder="Vault Password">
+        <button class="primary-btn" onclick="verifyVaultPass()">Unlock Vault</button>
+        <button onclick="closeVaultAuth()" style="background:none; border:none; color:red; font-size:12px;">Back</button>
+    </div>
+</div>
+
+<div id="gallery-overlay" class="full-overlay" style="background:#fff; justify-content:flex-start; overflow-y:auto; padding:0;">
+    <div style="width:100%; padding:20px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #eee; background:#fff; position:sticky; top:0; z-index:10;">
+        <h2>My Images 🔒</h2>
+        <button class="icon-btn" onclick="document.getElementById('gallery-overlay').style.display='none'">✕</button>
+    </div>
+    <div id="gallery-grid"></div>
+</div>
+
+<div id="viewer-overlay">
+    <button onclick="closeViewer()" style="position:absolute; top:25px; right:25px; background:white; border:none; width:45px; height:45px; border-radius:50%; font-size:24px; z-index:3005;">✕</button>
+    <div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center;">
+        <img id="viewer-img" src="" alt="Zoomable Content">
+    </div>
+    <div style="position:absolute; bottom:30px; width:100%; display:flex; justify-content:center; gap:20px;">
+        <button class="primary-btn" id="del-btn" style="background:#ff3b30; padding: 12px 25px; border-radius:30px;">Delete Permanent</button>
+    </div>
+</div>
+
+<div id="setup-overlay" class="full-overlay">
+    <div class="card">
+        <h2>Setup Anvi ❤️</h2>
+        <input type="text" id="set-user" placeholder="Your Name">
+        <input type="text" id="set-anvi" placeholder="AI Name">
+        <textarea id="set-prompt" placeholder="AI Personality..." rows="2"></textarea>
+        <input type="password" id="set-pass" placeholder="Main App Password">
+        <input type="text" id="set-api1" placeholder="API Key 1">
+        <input type="text" id="set-api2" placeholder="API Key 2">
+        <input type="text" id="set-api3" placeholder="API Key 3">
+        <button class="primary-btn" onclick="saveConfig()">Ready to Go</button>
+    </div>
+</div>
+
+<div id="search-overlay" class="full-overlay" style="background: rgba(0,0,0,0.8);">
+    <div class="card">
+        <h3>Google Search</h3>
+        <input type="text" id="search-query" placeholder="Find images...">
+        <div style="display:flex; gap:10px;">
+            <button class="primary-btn" style="flex:1; background:#4285F4;" onclick="execSearch('isch')">Images</button>
+            <button class="primary-btn" style="flex:1; background:#34A853;" onclick="execSearch('all')">All</button>
+        </div>
+        <button onclick="document.getElementById('search-overlay').style.display='none'" style="margin-top:10px; border:none; background:none; color:#666;">Close</button>
+    </div>
+</div>
+
+<script>
+    // 30+ Light/Bright Colors for Dynamic Theme
+    const brightThemes = [
+        {bg: "#ffeef2", acc: "#d81b60"}, {bg: "#e3f2fd", acc: "#1976d2"}, {bg: "#f1f8e9", acc: "#689f38"},
+        {bg: "#fff9c4", acc: "#fbc02d"}, {bg: "#f3e5f5", acc: "#8e24aa"}, {bg: "#e0f2f1", acc: "#00897b"},
+        {bg: "#fff3e0", acc: "#f57c00"}, {bg: "#fce4ec", acc: "#c2185b"}, {bg: "#e8f5e9", acc: "#2e7d32"},
+        {bg: "#e0f7fa", acc: "#0097a7"}, {bg: "#ede7f6", acc: "#5e35b1"}, {bg: "#f9fbe7", acc: "#afb42b"},
+        {bg: "#fffde7", acc: "#f9a825"}, {bg: "#fbe9e7", acc: "#d84315"}, {bg: "#efebe9", acc: "#6d4c41"},
+        {bg: "#e1f5fe", acc: "#0288d1"}, {bg: "#f0f4c3", acc: "#9e9d24"}, {bg: "#d1c4e9", acc: "#512da8"},
+        {bg: "#ffecb3", acc: "#ffa000"}, {bg: "#b2dfdb", acc: "#00796b"}, {bg: "#ffccbc", acc: "#e64a19"},
+        {bg: "#c8e6c9", acc: "#388e3c"}, {bg: "#bbdefb", acc: "#1976d2"}, {bg: "#cfd8dc", acc: "#455a64"},
+        {bg: "#f8bbd0", acc: "#ad1457"}, {bg: "#dcedc8", acc: "#558b2f"}, {bg: "#b3e5fc", acc: "#0288d1"},
+        {bg: "#ffcc80", acc: "#ef6c00"}, {bg: "#b2ebf2", acc: "#0097a7"}, {bg: "#d1c4e9", acc: "#673ab7"}
+    ];
+
+    let config = JSON.parse(localStorage.getItem('anvi_v9_cfg'));
+    let chatHistory = JSON.parse(localStorage.getItem('anvi_v9_chats')) || [];
+    let vaultPass = localStorage.getItem('anvi_vault_pass');
+    let isHidden = localStorage.getItem('anvi_hidden') === 'true';
+    let db;
+
+    // Theme Logic
+    function autoChangeTheme() {
+        const theme = brightThemes[Math.floor(Math.random() * brightThemes.length)];
+        document.documentElement.style.setProperty('--main-bg', theme.bg);
+        document.documentElement.style.setProperty('--accent', theme.acc);
+    }
+    setInterval(autoChangeTheme, 10000); // 10 seconds loop
+
+    // Database
+    const dbRequest = indexedDB.open("AnviV9DB", 1);
+    dbRequest.onupgradeneeded = e => { e.target.result.createObjectStore("vault", { keyPath: "url" }); };
+    dbRequest.onsuccess = e => db = e.target.result;
+
+    window.onload = () => {
+    autoChangeTheme();
+    
+    // 1. Pehle check karein ki Setup ho chuka hai ya nahi
+    if(!config) {
+        document.getElementById('setup-overlay').style.display = 'flex';
+    } else {
+        // Agar config hai, toh Privacy apply karein lekin App ko lock rakhein
+        applyPrivacyState();
+        // Chat aur navigation ko loading ke waqt hidden rakhne ke liye lock screen pehle se set rahegi
+    }
+    
+    chatHistory.forEach(m => renderMsg(m.text, m.sender, m.imgUrl));
+
+    // 2. Loading Screen Logic (4 Second baad Password Screen layega)
+    setTimeout(() => {
+        const loader = document.getElementById('loading-screen');
+        if(loader) {
+            loader.classList.add('fade-out');
+            setTimeout(() => {
+                loader.style.display = 'none';
+                document.getElementById('loading-video').pause();
+                
+                // Loading khatam hone par agar setup ho chuka hai toh Password screen dikhao
+                if(config) {
+                    document.getElementById('lock-overlay').style.display = 'flex';
+                }
+            }, 800); 
+        }
+    }, 4000); 
+};
+
+// 3. Unlock Function (Ise script mein kahin bhi niche paste kar dein)
+function unlockApp() {
+    const passInput = document.getElementById('unlock-pass').value;
+    if(passInput === config.pass) {
+        document.getElementById('lock-overlay').style.display = 'none';
+        // Yahan se aapka app khul jayega
+    } else {
+        alert("Galat Password! ❌");
+    }
+}
+
+    // Zoom Logic for Vault
+    let scale = 1, lastScale = 1;
+    let pointX = 0, pointY = 0, startX = 0, startY = 0, isDragging = false;
+    const vImg = document.getElementById('viewer-img');
+
+    vImg.addEventListener('touchstart', e => {
+        if (e.touches.length === 2) {
+            lastScale = scale;
+        } else if (e.touches.length === 1) {
+            isDragging = true;
+            startX = e.touches[0].clientX - pointX;
+            startY = e.touches[0].clientY - pointY;
+        }
+    });
+
+    vImg.addEventListener('touchmove', e => {
+        e.preventDefault();
+        if (e.touches.length === 2) {
+            let dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+            if (!vImg.initialDist) vImg.initialDist = dist;
+            scale = Math.min(Math.max(1, (dist / vImg.initialDist) * lastScale), 4);
+        } else if (e.touches.length === 1 && isDragging) {
+            pointX = e.touches[0].clientX - startX;
+            pointY = e.touches[0].clientY - startY;
+        }
+        updateTransform();
+    });
+
+    vImg.addEventListener('touchend', () => { vImg.initialDist = 0; isDragging = false; });
+
+    function updateTransform() { vImg.style.transform = `translate(${pointX}px, ${pointY}px) scale(${scale})`; }
+    function resetZoom() { scale = 1; pointX = 0; pointY = 0; updateTransform(); }
+
+    // Navigation & Privacy Logic
+    function applyPrivacyState() {
+        document.getElementById('search-btn').classList.toggle('hidden', isHidden);
+        document.getElementById('vault-menu-item').classList.toggle('hidden', isHidden);
+        document.getElementById('privacy-lock-btn').innerText = isHidden ? "🔒" : "🔓";
+    }
+
+    function handlePrivacyToggle() {
+        if(!isHidden) { isHidden = true; localStorage.setItem('anvi_hidden', 'true'); applyPrivacyState(); }
+        else { document.getElementById('privacy-auth-overlay').style.display = 'flex'; }
+    }
+
+    function unlockPrivacy() {
+        if(document.getElementById('privacy-pass-input').value === config.pass) {
+            isHidden = false; localStorage.setItem('anvi_hidden', 'false');
+            document.getElementById('privacy-auth-overlay').style.display = 'none';
+            applyPrivacyState();
+        } else alert("Galat Hai! ❌");
+    }
+
+    // Vault Functions
+    function checkVaultAccess() {
+        document.getElementById('menu-box').style.display = 'none';
+        document.getElementById('vault-auth-overlay').style.display = 'flex';
+    }
+
+    function verifyVaultPass() {
+        let input = document.getElementById('vault-pass-input').value;
+        if(!vaultPass) { localStorage.setItem('anvi_vault_pass', input); vaultPass = input; openGallery(); }
+        else if(input === vaultPass) openGallery();
+        else alert("Wrong!");
+        document.getElementById('vault-pass-input').value = "";
+    }
+
+    function openGallery() {
+        document.getElementById('vault-auth-overlay').style.display = 'none';
+        const grid = document.getElementById('gallery-grid'); grid.innerHTML = "";
+        db.transaction("vault", "readonly").objectStore("vault").openCursor().onsuccess = e => {
+            const cursor = e.target.result;
+            if(cursor) {
+                const img = document.createElement('img'); img.src = cursor.value.url; img.className = 'gallery-thumb';
+                img.onclick = () => openViewer(cursor.value.url);
+                grid.appendChild(img); cursor.continue();
+            }
+        };
+        document.getElementById('gallery-overlay').style.display = 'flex';
+    }
+
+    function openViewer(url) {
+        vImg.src = url;
+        resetZoom();
+        document.getElementById('viewer-overlay').style.display = 'flex';
+        document.getElementById('del-btn').onclick = () => {
+            if(confirm("Delete it?")) {
+                db.transaction("vault", "readwrite").objectStore("vault").delete(url);
+                closeViewer(); openGallery();
+            }
+        };
+    }
+
+    // Standard Chat & Search Helpers
+    async function sendMessage() {
+        let v = document.getElementById('userInput').value; if(!v) return;
+        document.getElementById('userInput').value = "";
+        let isLink = v.startsWith('http');
+        renderMsg(v, "user");
+        const reply = await fetchGroqLoop(isLink ? "Image link added to vault." : v);
+        if(isLink && db) db.transaction("vault", "readwrite").objectStore("vault").put({ url: v });
+        chatHistory.push({ text:reply, sender:'anvi', imgUrl: isLink ? v : null });
+        localStorage.setItem('anvi_v9_chats', JSON.stringify(chatHistory));
+        renderMsg(reply, 'anvi', isLink ? v : null);
+    }
+
+    async function fetchGroqLoop(text) {
+        const keys = [config.api1, config.api2, config.api3].filter(k => k);
+        for (let key of keys) {
+            try {
+                const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+                    method: "POST",
+                    headers: { "Authorization": `Bearer ${key}`, "Content-Type": "application/json" },
+                    body: JSON.stringify({ model: "llama-3.3-70b-versatile", messages: [{role:"system", content:config.prompt}, {role:"user", content:text}] })
+                });
+                if(res.ok) { const d = await res.json(); return d.choices[0].message.content; }
+            } catch { continue; }
+        }
+        return "APIs disconnected! 💔";
+    }
+
+    function renderMsg(t, s, imgUrl) {
+        const div = document.createElement('div'); div.className = `msg ${s}-msg`; div.innerText = t;
+        if(imgUrl) {
+            const box = document.createElement('div'); box.className = 'media-container';
+            box.innerHTML = `<img src="${imgUrl}" onerror="this.parentElement.style.display='none'">`;
+            box.onclick = () => openViewer(imgUrl);
+            div.appendChild(box);
+        }
+        document.getElementById('chat-container').appendChild(div);
+        document.getElementById('chat-container').scrollTop = 99999;
+    }
+
+    function closeViewer() { document.getElementById('viewer-overlay').style.display='none'; }
+    function closeVaultAuth() { document.getElementById('vault-auth-overlay').style.display='none'; }
+    function toggleMenu() { let m = document.getElementById('menu-box'); m.style.display = m.style.display==='block'?'none':'block'; }
+    function clearChat() { if(confirm("Clear chat?")) { localStorage.removeItem('anvi_v9_chats'); location.reload(); } }
+    function openSetup() { if(confirm("Settings?")) { document.getElementById('setup-overlay').style.display='flex'; } }
+    function execSearch(type) {
+        let q = document.getElementById('search-query').value; if(!q) return;
+        window.open(type === 'isch' ? `https://www.google.com/search?q=${encodeURIComponent(q)}&tbm=isch&safe=off` : `https://www.google.com/search?q=${encodeURIComponent(q)}&safe=off`, "_blank");
+    }
+    function saveConfig() {
+        let d = { user: document.getElementById('set-user').value, anvi: document.getElementById('set-anvi').value, prompt: document.getElementById('set-prompt').value, pass: document.getElementById('set-pass').value, api1: document.getElementById('set-api1').value, api2: document.getElementById('set-api2').value, api3: document.getElementById('set-api3').value };
+        localStorage.setItem('anvi_v9_cfg', JSON.stringify(d)); location.reload();
+    }
+</script>
+</body>
+</html>
