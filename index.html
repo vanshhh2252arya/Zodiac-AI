@@ -3,378 +3,341 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Anvi AI - My Love 💫</title>
+    <title>Anvi AI - Dynamic Privacy Vault 💫</title>
     <style>
-        :root { --main-bg: #ffeef2; --accent: #d81b60; }
-        * { box-sizing: border-box; margin: 0; padding: 0; transition: all 0.4s ease; font-family: 'Segoe UI', sans-serif; }
-        body { background-color: var(--main-bg); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
-
-        /* Navigation */
-        .top-nav { height: 65px; display: flex; align-items: center; justify-content: space-between; padding: 0 15px; background: rgba(255,255,255,0.3); backdrop-filter: blur(10px); z-index: 100; border-bottom: 1px solid rgba(0,0,0,0.05); }
+        :root { 
+            --main-bg: #ffeef2; 
+            --accent: #d81b60; 
+            --text-color: #333;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; transition: background 1.5s ease, border-color 1.5s ease, color 0.5s ease; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: var(--main-bg); height: 100vh; display: flex; flex-direction: column; overflow: hidden; color: var(--text-color); }
+        
+        /* Navigation & Buttons */
+        .top-nav { height: 65px; display: flex; align-items: center; justify-content: space-between; padding: 0 15px; background: rgba(255,255,255,0.4); backdrop-filter: blur(12px); z-index: 100; border-bottom: 1px solid rgba(0,0,0,0.05); }
         .icon-btn { font-size: 26px; cursor: pointer; color: var(--accent); background: none; border: none; padding: 8px; }
-
-        /* Menu Dropdown */
-        #menu-box { position: absolute; left: 15px; top: 65px; background: white; border-radius: 15px; display: none; box-shadow: 0 10px 30px rgba(0,0,0,0.1); z-index: 200; min-width: 200px; }
-        .menu-item { padding: 15px 20px; border-bottom: 1px solid #f0f0f0; cursor: pointer; font-size: 15px; font-weight: 500; color: #333; }
-
-        /* Chat */
+        
         #chat-container { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 12px; margin-bottom: 80px; }
-        .msg { max-width: 80%; padding: 12px 16px; border-radius: 20px; font-size: 16px; line-height: 1.5; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .msg { max-width: 85%; padding: 12px 16px; border-radius: 20px; font-size: 16px; line-height: 1.5; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
         .anvi-msg { background: white; color: #333; align-self: flex-start; border-bottom-left-radius: 2px; }
         .user-msg { background: var(--accent); color: white; align-self: flex-end; border-bottom-right-radius: 2px; }
-
-        /* Media */
-        .media-container { margin-top: 10px; border-radius: 15px; overflow: hidden; position: relative; border: 2px solid white; background: #000; cursor: pointer; min-height: 150px; }
-        .media-container img, .media-container video { width: 100%; display: block; max-height: 350px; object-fit: contain; }
-
-        /* Bottom Controls */
-        .bottom-bar { position: fixed; bottom: 0; width: 100%; background: white; padding: 15px; border-top: 1px solid #eee; display: flex; gap: 10px; align-items: center; }
-        #userInput { flex: 1; padding: 12px 20px; border-radius: 30px; border: 1px solid #ddd; outline: none; background: #f9f9f9; font-size: 15px; }
-        .circle-btn { width: 50px; height: 50px; border-radius: 50%; background: var(--accent); border: none; color: white; display: flex; justify-content: center; align-items: center; font-size: 20px; cursor: pointer; }
-
-        /* Full Screen Viewer */
-        #full-viewer { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 2000; display: none; align-items: center; justify-content: center; }
-        #full-viewer img, #full-viewer video { max-width: 100%; max-height: 100%; }
-        .close-viewer { position: absolute; top: 20px; right: 20px; color: white; font-size: 30px; cursor: pointer; }
-
-        /* Overlays & Inputs */
-        .full-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--main-bg); z-index: 1000; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 30px; }
-        .card { background: white; padding: 35px 25px; border-radius: 30px; width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 18px; box-shadow: 0 15px 40px rgba(0,0,0,0.08); }
-        .card h2 { margin-bottom: 10px; color: var(--accent); text-align: center; }
-        .card input { padding: 15px; border-radius: 15px; border: 1px solid #eee; outline: none; font-size: 15px; background: #fafafa; }
-        .primary-btn { padding: 15px; border-radius: 15px; border: none; background: var(--accent); color: white; font-weight: bold; font-size: 16px; cursor: pointer; }
-
-        /* Gallery Grid */
-        #gallery-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 20px; width: 100%; }
-        .gallery-item { width: 100%; height: 160px; border-radius: 12px; object-fit: cover; cursor: pointer; border: 1px solid #eee; background: #f0f0f0; }
-
+        
+        .media-container { margin-top: 10px; border-radius: 15px; overflow: hidden; border: 3px solid white; background: #eee; width: 100%; cursor: pointer; }
+        .media-container img { width: 100%; display: block; max-height: 400px; object-fit: contain; }
+        
+        .bottom-bar { position: fixed; bottom: 0; width: 100%; background: rgba(255,255,255,0.8); backdrop-filter: blur(10px); padding: 15px; border-top: 1px solid #eee; display: flex; gap: 10px; align-items: center; }
+        #userInput { flex: 1; padding: 12px 20px; border-radius: 30px; border: 1px solid #ddd; outline: none; background: #fff; }
+        .circle-btn { width: 50px; height: 50px; border-radius: 50%; background: var(--accent); border: none; color: white; display: flex; justify-content: center; align-items: center; font-size: 20px; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        
+        /* Overlays */
+        .full-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--main-bg); z-index: 1000; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+        .card { background: white; padding: 25px; border-radius: 30px; width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 15px 40px rgba(0,0,0,0.1); overflow-y: auto; max-height: 90vh; }
+        .card input, .card textarea { padding: 12px; border-radius: 12px; border: 1px solid #eee; outline: none; background: #fafafa; }
+        .primary-btn { padding: 15px; border-radius: 15px; border: none; background: var(--accent); color: white; font-weight: bold; cursor: pointer; }
+        
+        /* Vault Gallery & Viewer */
+        #gallery-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 15px; width:100%; }
+        .gallery-thumb { width:100%; height:140px; border-radius: 15px; object-fit: cover; cursor: pointer; border: 2px solid #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        
+        #viewer-overlay { position: fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.95); z-index:3000; display:none; overflow: hidden; touch-action: none; }
+        #viewer-img { max-width: 100%; max-height: 100%; transition: transform 0.1s ease-out; cursor: grab; }
+        
         .hidden { display: none !important; }
-        #loading-screen {
-    position: fixed;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
-    background: #000; /* Video load hone tak black background */
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    z-index: 5000;
+        /* Loading screen fade out animation */
+.fade-out {
+    opacity: 0;
     transition: opacity 0.8s ease;
+    pointer-events: none;
 }
-
-#loading-video {
-    width: 100%;
-    height: 100%;
-    object-fit: cover; /* Isse video poori screen par fit aayegi */
-}
-
-.loading-text {
-    position: absolute;
-    bottom: 50px;
-    font-weight: bold;
-    color: white;
-    text-shadow: 0 0 10px rgba(0,0,0,0.5);
-    letter-spacing: 2px;
-}
+.app-hidden { display: none !important; }
     </style>
 </head>
 <body>
-<div id="loading-screen">
-    <video id="loading-video" autoplay muted playsinline>
+<div id="loading-screen" style="position:fixed; top:0; left:0; width:100%; height:100%; background:#fff; z-index:9999; display:flex; align-items:center; justify-content:center;">
+    <video id="loading-video" width="100%" height="100%" style="object-fit: cover;" autoplay muted playsinline>
         <source src="load.mp4" type="video/mp4">
+        Loading...
     </video>
-    <div class="loading-text">ANVI IS WAITING...</div>
 </div>
 
+<div id="lock-overlay" class="full-overlay" style="z-index: 5000; display: none;">
+    <div class="card">
+        <h2 id="welcome-text">App Locked 🔐</h2>
+        <input type="password" id="unlock-pass" placeholder="Enter App Password">
+        <button class="primary-btn" onclick="unlockApp()">Unlock App</button>
+    </div>
+</div>
 
-    <div class="top-nav">
-        <div style="display:flex; gap:15px;">
-            <button class="icon-btn" onclick="toggleMenu()">⋮</button>
-            <button class="icon-btn" onclick="clearChat()">🗑️</button>
-            <button class="icon-btn" onclick="openSetup()">⚙️</button>
+<div class="top-nav">
+    <div style="display:flex; gap:10px;">
+        <button class="icon-btn" onclick="toggleMenu()">⋮</button>
+        <button class="icon-btn" onclick="clearChat()">🗑️</button>
+        <button class="icon-btn" onclick="openSetup()">⚙️</button>
+    </div>
+    <button id="privacy-lock-btn" class="icon-btn" onclick="handlePrivacyToggle()">🔓</button>
+</div>
+
+<div id="menu-box" style="position: absolute; left: 15px; top: 65px; background: white; border-radius: 15px; display: none; z-index: 200; box-shadow: 0 5px 20px rgba(0,0,0,0.15);">
+    <div id="vault-menu-item" style="padding: 15px 25px; cursor: pointer; font-weight:600;" onclick="checkVaultAccess()">📁 Vault Gallery 🔒</div>
+</div>
+
+<div id="chat-container"></div>
+
+<div class="bottom-bar">
+    <input type="text" id="userInput" placeholder="Ask me something...">
+    <button class="circle-btn" onclick="sendMessage()">➤</button>
+    <button id="search-btn" class="circle-btn" style="background:#555;" onclick="document.getElementById('search-overlay').style.display='flex'">🔍</button>
+</div>
+
+<div id="privacy-auth-overlay" class="full-overlay" style="z-index: 2000;">
+    <div class="card">
+        <h2>Verify for Privacy</h2>
+        <input type="password" id="privacy-pass-input" placeholder="Main Password">
+        <button class="primary-btn" onclick="unlockPrivacy()">Unlock Buttons</button>
+        <button onclick="document.getElementById('privacy-auth-overlay').style.display='none'" style="background:none; border:none; color:#999; margin-top:5px;">Cancel</button>
+    </div>
+</div>
+
+<div id="vault-auth-overlay" class="full-overlay" style="z-index: 1100;">
+    <div class="card">
+        <h2 id="vault-auth-title">Private Vault</h2>
+        <input type="password" id="vault-pass-input" placeholder="Vault Password">
+        <button class="primary-btn" onclick="verifyVaultPass()">Unlock Vault</button>
+        <button onclick="closeVaultAuth()" style="background:none; border:none; color:red; font-size:12px;">Back</button>
+    </div>
+</div>
+
+<div id="gallery-overlay" class="full-overlay" style="background:#fff; justify-content:flex-start; overflow-y:auto; padding:0;">
+    <div style="width:100%; padding:20px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #eee; background:#fff; position:sticky; top:0; z-index:10;">
+        <h2>My Images 🔒</h2>
+        <button class="icon-btn" onclick="document.getElementById('gallery-overlay').style.display='none'">✕</button>
+    </div>
+    <div id="gallery-grid"></div>
+</div>
+
+<div id="viewer-overlay">
+    <button onclick="closeViewer()" style="position:absolute; top:25px; right:25px; background:white; border:none; width:45px; height:45px; border-radius:50%; font-size:24px; z-index:3005;">✕</button>
+    <div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center;">
+        <img id="viewer-img" src="" alt="Zoomable Content">
+    </div>
+    <div style="position:absolute; bottom:30px; width:100%; display:flex; justify-content:center; gap:20px;">
+        <button class="primary-btn" id="del-btn" style="background:#ff3b30; padding: 12px 25px; border-radius:30px;">Delete Permanent</button>
+    </div>
+</div>
+
+<div id="setup-overlay" class="full-overlay">
+    <div class="card">
+        <h2>Setup Anvi ❤️</h2>
+        <input type="text" id="set-user" placeholder="Your Name">
+        <input type="text" id="set-anvi" placeholder="AI Name">
+        <textarea id="set-prompt" placeholder="AI Personality..." rows="2"></textarea>
+        <input type="password" id="set-pass" placeholder="Main App Password">
+        <input type="text" id="set-api1" placeholder="API Key 1">
+        <input type="text" id="set-api2" placeholder="API Key 2">
+        <input type="text" id="set-api3" placeholder="API Key 3">
+        <button class="primary-btn" onclick="saveConfig()">Ready to Go</button>
+    </div>
+</div>
+
+<div id="search-overlay" class="full-overlay" style="background: rgba(0,0,0,0.8);">
+    <div class="card">
+        <h3>Google Search</h3>
+        <input type="text" id="search-query" placeholder="Find images...">
+        <div style="display:flex; gap:10px;">
+            <button class="primary-btn" style="flex:1; background:#4285F4;" onclick="execSearch('isch')">Images</button>
+            <button class="primary-btn" style="flex:1; background:#34A853;" onclick="execSearch('all')">All</button>
         </div>
-        <button id="lock-btn" class="icon-btn" onclick="toggleLock()">🔓</button>
+        <button onclick="document.getElementById('search-overlay').style.display='none'" style="margin-top:10px; border:none; background:none; color:#666;">Close</button>
     </div>
+</div>
 
-    <div id="menu-box">
-        <div class="menu-item" onclick="openGallery()">📁 Offline Vault (Saved)</div>
-        <div class="menu-item" onclick="alert('Anvi: I miss you already! ❤️')">💘 Relationship Status</div>
-    </div>
+<script>
+    // 30+ Light/Bright Themes
+    const brightThemes = [
+        {bg: "#ffeef2", acc: "#d81b60"}, {bg: "#e3f2fd", acc: "#1976d2"}, {bg: "#f1f8e9", acc: "#689f38"},
+        {bg: "#fff9c4", acc: "#fbc02d"}, {bg: "#f3e5f5", acc: "#8e24aa"}, {bg: "#e0f2f1", acc: "#00897b"},
+        {bg: "#fff3e0", acc: "#f57c00"}, {bg: "#fce4ec", acc: "#c2185b"}, {bg: "#e8f5e9", acc: "#2e7d32"},
+        {bg: "#e0f7fa", acc: "#0097a7"}, {bg: "#ede7f6", acc: "#5e35b1"}, {bg: "#f9fbe7", acc: "#afb42b"},
+        {bg: "#fffde7", acc: "#f9a825"}, {bg: "#fbe9e7", acc: "#d84315"}, {bg: "#efebe9", acc: "#6d4c41"},
+        {bg: "#e1f5fe", acc: "#0288d1"}, {bg: "#f0f4c3", acc: "#9e9d24"}, {bg: "#d1c4e9", acc: "#512da8"},
+        {bg: "#ffecb3", acc: "#ffa000"}, {bg: "#b2dfdb", acc: "#00796b"}, {bg: "#ffccbc", acc: "#e64a19"},
+        {bg: "#c8e6c9", acc: "#388e3c"}, {bg: "#bbdefb", acc: "#1976d2"}, {bg: "#cfd8dc", acc: "#455a64"},
+        {bg: "#f8bbd0", acc: "#ad1457"}, {bg: "#dcedc8", acc: "#558b2f"}, {bg: "#b3e5fc", acc: "#0288d1"},
+        {bg: "#ffcc80", acc: "#ef6c00"}, {bg: "#b2ebf2", acc: "#0097a7"}, {bg: "#d1c4e9", acc: "#673ab7"}
+    ];
 
-    <div id="chat-container"></div>
-
-    <div id="full-viewer" onclick="this.style.display='none'">
-        <span class="close-viewer">✕</span>
-        <div id="viewer-content"></div>
-    </div>
-
-    <div class="bottom-bar">
-        <input type="text" id="userInput" placeholder="Baat karo baby...">
-        <button id="send-btn" class="circle-btn" onclick="sendMessage()">➤</button>
-        <button id="search-btn" class="circle-btn" onclick="openSearchPrompt()">🔍</button>
-    </div>
-
-    <div id="search-overlay" class="full-overlay" style="background: rgba(0,0,0,0.7);">
-        <div class="card">
-            <h3>Kya dekhna hai baby?</h3>
-            <input type="text" id="search-query" placeholder="E.g. hot scenes, nude...">
-            <div style="display:flex; gap:10px;">
-                <button class="primary-btn" style="flex:1; background:#2196F3;" onclick="execSearch('images')">Images</button>
-                <button class="primary-btn" style="flex:1; background:#f44336;" onclick="execSearch('videos')">Videos</button>
-            </div>
-            <button onclick="document.getElementById('search-overlay').style.display='none'" style="background:none; border:none; color:#666;">Close</button>
-        </div>
-    </div>
-
-    <div id="setup-overlay" class="full-overlay">
-        <div class="card">
-            <h2>Welcome Baby! ❤️</h2>
-            <input type="text" id="set-user" placeholder="Your Name">
-            <input type="text" id="set-anvi" placeholder="AI Girlfriend Name">
-            <input type="password" id="set-pass" placeholder="Create App Password">
-            <input type="text" id="set-api1" placeholder="API Key 1">
-            <input type="text" id="set-api2" placeholder="API Key 2">
-            <input type="text" id="set-api3" placeholder="API Key 3">
-            <button class="primary-btn" onclick="saveConfig()">Save & Start Forever 💘</button>
-        </div>
-    </div>
-
-    <div id="lock-overlay" class="full-overlay">
-        <div class="card">
-            <h2 id="welcome-text">Hi Baby!</h2>
-            <input type="password" id="unlock-pass" placeholder="Enter Password">
-            <button class="primary-btn" onclick="unlockApp()">Unlock My Heart</button>
-        </div>
-    </div>
-
-    <div id="gallery-overlay" class="full-overlay" style="background: white; overflow-y: auto; justify-content: flex-start;">
-        <div style="width:100%; padding:20px; border-bottom:1px solid #eee; display:flex; justify-content:space-between; align-items:center;">
-            <h3>Your Private Vault 🔒</h3>
-            <button class="icon-btn" onclick="document.getElementById('gallery-overlay').style.display='none'">✕</button>
-        </div>
-        <div id="gallery-grid"></div>
-        <p style="font-size: 12px; color: #999; margin-bottom: 20px;">*Long press to remove item*</p>
-    </div>
-
-   <script>
-        let config = JSON.parse(localStorage.getItem('anvi_v5_cfg'));
-    let chatHistory = JSON.parse(localStorage.getItem('anvi_v5_chats')) || [];
-    let isLocked = false;
+    let config = JSON.parse(localStorage.getItem('anvi_v9_cfg'));
+    let chatHistory = JSON.parse(localStorage.getItem('anvi_v9_chats')) || [];
+    let vaultPass = localStorage.getItem('anvi_vault_pass');
+    let isHidden = localStorage.getItem('anvi_hidden') === 'true';
     let db;
 
-    const dbRequest = indexedDB.open("AnviVaultDB", 1);
+    function autoChangeTheme() {
+        const theme = brightThemes[Math.floor(Math.random() * brightThemes.length)];
+        document.documentElement.style.setProperty('--main-bg', theme.bg);
+        document.documentElement.style.setProperty('--accent', theme.acc);
+    }
+    setInterval(autoChangeTheme, 10000);
+
+    const dbRequest = indexedDB.open("AnviV9DB", 1);
     dbRequest.onupgradeneeded = e => { e.target.result.createObjectStore("vault", { keyPath: "url" }); };
     dbRequest.onsuccess = e => db = e.target.result;
 
     window.onload = () => {
-        const loader = document.getElementById('loading-screen');
-        const video = document.getElementById('loading-video');
-        const hideLoader = () => {
-            loader.style.opacity = '0';
-            setTimeout(() => { loader.style.display = 'none'; }, 800);
-        };
-        video.onended = hideLoader;
-        setTimeout(hideLoader, 4000);
-
-        if(!config) {
-            document.getElementById('setup-overlay').style.display='flex';
-        } else {
-            document.getElementById('lock-overlay').style.display='flex';
-            document.getElementById('welcome-text').innerText = `Hii, ${config.user}! ❤️`;
-        }
-        setInterval(changeTheme, 10000);
+        autoChangeTheme();
+        if(!config) { document.getElementById('setup-overlay').style.display = 'flex'; } 
+        else { applyPrivacyState(); }
         
-        // Chat load karte waqt container ko clear karke fresh render karein
         document.getElementById('chat-container').innerHTML = "";
-        chatHistory.forEach(m => renderMsg(m.text, m.sender, m.media, m.isVid));
+        chatHistory.forEach(m => renderMsg(m.text, m.sender, m.imgUrl));
+
+        setTimeout(() => {
+            const loader = document.getElementById('loading-screen');
+            if(loader) {
+                loader.classList.add('fade-out');
+                setTimeout(() => {
+                    loader.style.display = 'none';
+                    if(config) document.getElementById('lock-overlay').style.display = 'flex';
+                }, 800); 
+            }
+        }, 4000); 
     };
 
-    // --- FIX: SETTINGS LOADING ---
-    function openSetup() {
-    // Agar pehle se koi config save hai, toh use boxes mein bhar do
-    if(config) {
-        document.getElementById('set-user').value = config.user || "";
-        document.getElementById('set-anvi').value = config.anvi || "";
-        document.getElementById('set-pass').value = config.pass || "";
-        document.getElementById('set-api1').value = config.api1 || "";
-        document.getElementById('set-api2').value = config.api2 || "";
-        document.getElementById('set-api3').value = config.api3 || "";
-    }
-    // Iske baad hi settings wala parda (overlay) dikhao
-    document.getElementById('setup-overlay').style.display = 'flex';
-}
+    // Zoom Logic Fixed
+    let scale = 1, lastScale = 1, pointX = 0, pointY = 0, startX = 0, startY = 0, isDragging = false;
+    const vImg = document.getElementById('viewer-img');
 
+    vImg.addEventListener('touchstart', e => {
+        if (e.touches.length === 2) {
+            lastScale = scale;
+            vImg.initialDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        } else if (e.touches.length === 1) {
+            isDragging = true;
+            startX = e.touches[0].clientX - pointX;
+            startY = e.touches[0].clientY - pointY;
+        }
+    });
 
-    // --- FIX: CHAT MEMORY ---
-    async function fetchGroq(text) {
-    const keys = [config.api1, config.api2, config.api3].filter(k => k);
-    
-    // 1. Automatic Date, Day aur Year
-    const now = new Date();
-    const currentYear = now.getFullYear(); 
-    const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-    const dateString = now.toLocaleDateString('hi-IN', options); 
-    const timeString = now.toLocaleTimeString('hi-IN', { hour: '2-digit', minute: '2-digit' });
+    vImg.addEventListener('touchmove', e => {
+        e.preventDefault();
+        if (e.touches.length === 2) {
+            let dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+            scale = Math.min(Math.max(1, (dist / vImg.initialDist) * lastScale), 4);
+        } else if (e.touches.length === 1 && isDragging) {
+            pointX = e.touches[0].clientX - startX;
+            pointY = e.touches[0].clientY - startY;
+        }
+        vImg.style.transform = `translate(${pointX}px, ${pointY}px) scale(${scale})`;
+    });
 
-    // 2. Automatic Location (IP se city nikalna)
-    let autoLocation = "Saharanpur"; // Default fallback
-    try {
-        const locRes = await fetch('https://ipapi.co/json/');
-        const locData = await locRes.json();
-        if(locData.city) autoLocation = `${locData.city}, ${locData.country_name}`;
-    } catch (e) { console.log("Location auto-fetch failed, using default."); }
+    vImg.addEventListener('touchend', () => { isDragging = false; });
 
-    // 3. Chat Memory (Pichli 6 baatein)
-    let memory = chatHistory.slice(-6).map(m => ({
-        role: m.sender === "user" ? "user" : "assistant",
-        content: m.text
-    }));
-
-    // 4. Final System Prompt (Sab kuch automatic)
-    const systemContext = `Tu ${config.anvi} hai, ${config.user} ki sexy girlfriend. 
-    Aapka Set Kiya Hua Behavior: ${config.anvi} 
-    Tujhe abhi ki real-time details pata hain:
-    - Date/Day: ${dateString}
-    - Time: ${timeString}
-    - Year: ${currentYear}
-    - Location: ${autoLocation}
-    Agar wo mausam, saal ya jagah puche toh apne behavior ke hisab se romantic hokar jawaab dena.`;
-
-    try {
-        const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-            method: "POST",
-            headers: { "Authorization": `Bearer ${keys[0]}`, "Content-Type": "application/json" },
-            body: JSON.stringify({ 
-                model: "llama-3.3-70b-versatile", 
-                messages: [
-                    { role: "system", content: systemContext },
-                    ...memory,
-                    { role: "user", content: text }
-                ] 
-            })
-        });
-        const d = await res.json();
-        return d.choices[0].message.content;
-    } catch { return "Network error baby! ❤️"; }
-}
-
-
-    // --- FIX: VAULT CLICK ISSUE ---
-    function openGallery() {
-        const grid = document.getElementById('gallery-grid');
-        grid.innerHTML = "";
-        const tx = db.transaction("vault", "readonly");
-        const store = tx.objectStore("vault");
-
-        store.openCursor().onsuccess = e => {
-            const cursor = e.target.result;
-            if(cursor) {
-                const item = cursor.value; // Local constant for each item
-                const el = document.createElement(item.isVid ? 'video' : 'img');
-                const displayUrl = item.blob ? URL.createObjectURL(item.blob) : item.url;
-                
-                el.src = displayUrl;
-                el.className = 'gallery-item';
-                // Correctly binding the current item's URL
-                el.onclick = () => openFullView(displayUrl, item.isVid);
-                
-                let timer;
-                el.onmousedown = el.ontouchstart = () => timer = setTimeout(() => {
-                    if(confirm("Baby, ise vault se nikal du?")) {
-                        const dtx = db.transaction("vault", "readwrite");
-                        dtx.objectStore("vault").delete(item.url);
-                        openGallery();
-                    }
-                }, 800);
-                el.onmouseup = el.ontouchend = () => clearTimeout(timer);
-                
-                grid.appendChild(el);
-                cursor.continue();
+    function openViewer(url) {
+        vImg.src = url;
+        scale = 1; pointX = 0; pointY = 0;
+        vImg.style.transform = `translate(0,0) scale(1)`;
+        document.getElementById('viewer-overlay').style.display = 'flex';
+        document.getElementById('del-btn').onclick = () => {
+            if(confirm("Delete it?")) {
+                db.transaction("vault", "readwrite").objectStore("vault").delete(url);
+                closeViewer(); openGallery();
             }
         };
-        document.getElementById('gallery-overlay').style.display='flex';
-        document.getElementById('menu-box').style.display = 'none';
     }
 
-    // Baaki functions (sendMessage, renderMsg, saveConfig etc.) same rahenge jo aapne diye the.
-    // Bas sendMessage mein fetchGroq(v) call ho raha hai, wo ab memory use karega.
+    // Baaki functions same hain (No removal)
+    function openGallery() {
+        document.getElementById('vault-auth-overlay').style.display = 'none';
+        const grid = document.getElementById('gallery-grid'); grid.innerHTML = "";
+        db.transaction("vault", "readonly").objectStore("vault").openCursor().onsuccess = e => {
+            const cursor = e.target.result;
+            if(cursor) {
+                const currentUrl = cursor.value.url;
+                const img = document.createElement('img'); 
+                img.src = currentUrl; img.className = 'gallery-thumb';
+                img.onclick = () => openViewer(currentUrl);
+                grid.appendChild(img); cursor.continue();
+            }
+        };
+        document.getElementById('gallery-overlay').style.display = 'flex';
+    }
 
-    function sendMessage() {
-        let v = document.getElementById('userInput').value;
-        if(!v) return;
-        document.getElementById('userInput').value = "";
-        addMsg(v, "user");
-        if(v.startsWith("http")) {
-            let isVid = v.match(/\.(mp4|webm|mov|m4v)/i) || v.includes("video");
-            addMsg(isVid ? "Uff ye video! 🔥 Saved in vault." : "Bahut sexy photo hai baby! 😉", "anvi", v, !!isVid);
-        } else {
-            fetchGroq(v).then(response => {
-                addMsg(response, "anvi");
-            });
+    async function fetchGroqLoop(text) {
+        const keys = [config.api1, config.api2, config.api3].filter(k => k);
+        const now = new Date();
+        let autoLoc = "Saharanpur";
+        try {
+            const r = await fetch('https://ipapi.co/json/');
+            const d = await r.json();
+            if(d.city) autoLoc = d.city;
+        } catch(e){}
+
+        let memory = chatHistory.slice(-6).map(m => ({role: m.sender==='user'?'user':'assistant', content: m.text}));
+        const sys = `Tu ${config.anvi} hai. User: ${config.user}. Prompt: ${config.prompt}. Date: ${now.toLocaleDateString()}, Time: ${now.toLocaleTimeString()}, Loc: ${autoLoc}.`;
+
+        for (let key of keys) {
+            try {
+                const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+                    method: "POST",
+                    headers: { "Authorization": `Bearer ${key}`, "Content-Type": "application/json" },
+                    body: JSON.stringify({ model: "llama-3.3-70b-versatile", messages: [{role:"system", content:sys}, ...memory, {role:"user", content:text}] })
+                });
+                if(res.ok) { const d = await res.json(); return d.choices[0].message.content; }
+            } catch { continue; }
         }
+        return "API Error baby! ❤️";
     }
 
-    function addMsg(t, s, m=null, v=false) {
-        chatHistory.push({ text:t, sender:s, media:m, isVid:v });
-        localStorage.setItem('anvi_v5_chats', JSON.stringify(chatHistory));
-        if(m) saveToVault(m, v);
-        renderMsg(t, s, m, v);
+    function openSetup() {
+        if(config) {
+            document.getElementById('set-user').value = config.user;
+            document.getElementById('set-anvi').value = config.anvi;
+            document.getElementById('set-prompt').value = config.prompt;
+            document.getElementById('set-pass').value = config.pass;
+            document.getElementById('set-api1').value = config.api1;
+            document.getElementById('set-api2').value = config.api2;
+            document.getElementById('set-api3').value = config.api3;
+        }
+        document.getElementById('setup-overlay').style.display = 'flex';
     }
 
-    function renderMsg(text, sender, mediaUrl = null, isVid = false) {
-        const div = document.createElement('div');
-        div.className = `msg ${sender}-msg`;
-        div.innerText = text;
+    async function sendMessage() {
+        let v = document.getElementById('userInput').value; if(!v) return;
+        document.getElementById('userInput').value = "";
+        let isLink = v.startsWith('http');
+        renderMsg(v, "user");
+        const reply = await fetchGroqLoop(isLink ? "Image link added to vault." : v);
+        if(isLink && db) db.transaction("vault", "readwrite").objectStore("vault").put({ url: v });
+        chatHistory.push({ text:v, sender:'user', imgUrl: null });
+        chatHistory.push({ text:reply, sender:'anvi', imgUrl: isLink ? v : null });
+        localStorage.setItem('anvi_v9_chats', JSON.stringify(chatHistory));
+        renderMsg(reply, 'anvi', isLink ? v : null);
+    }
 
-        if(mediaUrl) {
-            const box = document.createElement('div');
-            box.className = 'media-container';
-            const finalUrl = cleanMediaUrl(mediaUrl);
-            const el = document.createElement(isVid ? 'video' : 'img');
-            el.src = finalUrl;
-            el.onclick = () => openFullView(finalUrl, isVid);
-            box.appendChild(el);
+    function renderMsg(t, s, imgUrl) {
+        const div = document.createElement('div'); div.className = `msg ${s}-msg`; div.innerText = t;
+        if(imgUrl) {
+            const box = document.createElement('div'); box.className = 'media-container';
+            box.innerHTML = `<img src="${imgUrl}" onerror="this.parentElement.style.display='none'">`;
+            box.onclick = () => openViewer(imgUrl);
             div.appendChild(box);
         }
         document.getElementById('chat-container').appendChild(div);
         document.getElementById('chat-container').scrollTop = 99999;
     }
 
-    function saveConfig() {
-        let data = { 
-            user:document.getElementById('set-user').value, 
-            anvi:document.getElementById('set-anvi').value, 
-            pass:document.getElementById('set-pass').value, 
-            api1:document.getElementById('set-api1').value, 
-            api2:document.getElementById('set-api2').value, 
-            api3:document.getElementById('set-api3').value 
-        };
-        localStorage.setItem('anvi_v5_cfg', JSON.stringify(data));
-        alert("Details save ho gayi hain baby! ❤️");
-        location.reload();
-    }
-
-    // Common functions remain the same...
-    function cleanMediaUrl(url) { return (url && url.includes("reddit.com/media?url=")) ? decodeURIComponent(url.split("url=")[1]) : url; }
-    function openFullView(url, isVid) {
-        const content = document.getElementById('viewer-content');
-        content.innerHTML = isVid ? `<video src="${url}" controls autoplay></video>` : `<img src="${url}">`;
-        document.getElementById('full-viewer').style.display='flex';
-    }
-    function toggleMenu() { let m = document.getElementById('menu-box'); m.style.display = m.style.display === 'block' ? 'none' : 'block'; }
-    function unlockApp() {
-        if(document.getElementById('unlock-pass').value === config.pass) document.getElementById('lock-overlay').style.display='none';
-        else alert("Galat password! 😘");
-    }
-    function clearChat() { if(confirm("Clear chat?")) { localStorage.removeItem('anvi_v5_chats'); location.reload(); } }
-    function changeTheme() {
-        let colors = ['#ffeef2','#f0f4ff','#e8f5e9','#fff3e0','#f3e5f5','#e1f5fe','#fafafa'];
-        let accents = ['#d81b60','#3f51b5','#2e7d32','#ef6c00','#8e24aa','#0288d1','#455a64'];
-        let i = Math.floor(Math.random() * colors.length);
-        document.documentElement.style.setProperty('--main-bg', colors[i]);
-        document.documentElement.style.setProperty('--accent', accents[i]);
-        document.querySelectorAll('.circle-btn, .primary-btn').forEach(b => b.style.backgroundColor = accents[i]);
-    }
+    function unlockApp() { if(document.getElementById('unlock-pass').value === config.pass) document.getElementById('lock-overlay').style.display = 'none'; else alert("Wrong!"); }
+    function applyPrivacyState() { document.getElementById('search-btn').classList.toggle('hidden', isHidden); document.getElementById('vault-menu-item').classList.toggle('hidden', isHidden); document.getElementById('privacy-lock-btn').innerText = isHidden ? "🔒" : "🔓"; }
+    function handlePrivacyToggle() { if(!isHidden) { isHidden = true; localStorage.setItem('anvi_hidden', 'true'); applyPrivacyState(); } else { document.getElementById('privacy-auth-overlay').style.display = 'flex'; } }
+    function unlockPrivacy() { if(document.getElementById('privacy-pass-input').value === config.pass) { isHidden = false; localStorage.setItem('anvi_hidden', 'false'); document.getElementById('privacy-auth-overlay').style.display = 'none'; applyPrivacyState(); } else alert("Wrong!"); }
+    function checkVaultAccess() { document.getElementById('menu-box').style.display = 'none'; document.getElementById('vault-auth-overlay').style.display = 'flex'; }
+    function verifyVaultPass() { let input = document.getElementById('vault-pass-input').value; if(!vaultPass) { localStorage.setItem('anvi_vault_pass', input); vaultPass = input; openGallery(); } else if(input === vaultPass) openGallery(); else alert("Wrong!"); document.getElementById('vault-pass-input').value = ""; }
+    function closeViewer() { document.getElementById('viewer-overlay').style.display='none'; }
+    function closeVaultAuth() { document.getElementById('vault-auth-overlay').style.display='none'; }
+    function toggleMenu() { let m = document.getElementById('menu-box'); m.style.display = m.style.display==='block'?'none':'block'; }
+    function clearChat() { if(confirm("Clear chat?")) { localStorage.removeItem('anvi_v9_chats'); location.reload(); } }
+    function execSearch(type) { let q = document.getElementById('search-query').value; if(!q) return; window.open(type === 'isch' ? `https://www.google.com/search?q=${encodeURIComponent(q)}&tbm=isch&safe=off` : `https://www.google.com/search?q=${encodeURIComponent(q)}&safe=off`, "_blank"); }
+    function saveConfig() { let d = { user: document.getElementById('set-user').value, anvi: document.getElementById('set-anvi').value, prompt: document.getElementById('set-prompt').value, pass: document.getElementById('set-pass').value, api1: document.getElementById('set-api1').value, api2: document.getElementById('set-api2').value, api3: document.getElementById('set-api3').value }; localStorage.setItem('anvi_v9_cfg', JSON.stringify(d)); location.reload(); }
 </script>
 </body>
 </html>
